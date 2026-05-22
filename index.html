@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Terminal Keamanan Sistem</title>
+    <style>
+        /* Gaya dasar untuk estetika terminal tanpa antarmuka berlebih */
+        body { 
+            font-family: monospace; 
+            background-color: #0d0d0d; 
+            color: #00ff00; 
+            padding: 40px; 
+            display: flex; 
+            gap: 30px; 
+            justify-content: center;
+        }
+        .kotak { 
+            border: 1px dashed #00ff00; 
+            padding: 25px; 
+            width: 320px; 
+            background: #111;
+            box-shadow: 0px 0px 15px #003300;
+        }
+        h2 { text-align: center; border-bottom: 1px solid #00ff00; padding-bottom: 10px; margin-top: 0; }
+        input, button { 
+            display: block; margin-bottom: 15px; width: 100%; 
+            padding: 10px; background: #222; color: #00ff00; 
+            border: 1px solid #444; box-sizing: border-box;
+            font-family: monospace;
+        }
+        button { background: #005500; cursor: pointer; font-weight: bold; border: 1px solid #00ff00;}
+        button:hover { background: #008800; }
+        .pesan { margin-top: 15px; font-size: 0.9em; min-height: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="kotak">
+        <h2>[ REGISTRASI ]</h2>
+        <input type="text" id="regUser" placeholder="Buat Username Baru">
+        <input type="password" id="regSandi" placeholder="Buat Sandi Baru">
+        <button onclick="cobaDaftar()">JALANKAN REGISTRASI</button>
+        <div id="pesanReg" class="pesan"></div>
+    </div>
+
+    <div class="kotak">
+        <h2>[ AKSES LOGIN ]</h2>
+        <input type="text" id="loginUser" placeholder="Masukkan Username">
+        <input type="password" id="loginSandi" placeholder="Masukkan Sandi">
+        <button onclick="cobaLogin()">JALANKAN OTENTIKASI</button>
+        <div id="pesanLogin" class="pesan"></div>
+    </div>
+
+    <script>
+        // --- FUNGSI LOKET REGISTRASI ---
+        async function cobaDaftar() {
+            const user = document.getElementById('regUser').value;
+            const sandi = document.getElementById('regSandi').value;
+            const layarPesan = document.getElementById('pesanReg');
+
+            // Validasi Input: Mencegah tamu hampa
+            if (user.trim() === "" || sandi.trim() === "") {
+                layarPesan.innerText = "GAGAL: Input tidak valid! Identitas hampa dilarang.";
+                layarPesan.style.color = "red";
+                return; 
+            }
+
+            layarPesan.innerText = "Membuat kredensial...";
+            layarPesan.style.color = "yellow";
+
+            try {
+                const respons = await fetch('http://localhost:8000/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: sandi })
+                });
+                const data = await respons.json();
+
+                if (respons.ok) {
+                    layarPesan.innerText = "SUKSES: Akun berhasil didaftarkan ke brankas!";
+                    layarPesan.style.color = "cyan";
+                } else {
+                    layarPesan.innerText = "GAGAL: " + data.detail;
+                    layarPesan.style.color = "red";
+                }
+            } catch (error) {
+                layarPesan.innerText = "ERROR KONEKSI: Peladen di Docker tidak merespon.";
+                layarPesan.style.color = "red";
+            }
+        }
+
+        // --- FUNGSI LOKET LOGIN ---
+        async function cobaLogin() {
+            const user = document.getElementById('loginUser').value;
+            const sandi = document.getElementById('loginSandi').value;
+            const layarPesan = document.getElementById('pesanLogin');
+
+            // Validasi Input: Mencegah tamu hampa
+            if (user.trim() === "" || sandi.trim() === "") {
+                layarPesan.innerText = "GAGAL: Akses ditolak! Lengkapi identitas Anda.";
+                layarPesan.style.color = "red";
+                return; 
+            }
+
+            layarPesan.innerText = "Mengirim transmisi otentikasi...";
+            layarPesan.style.color = "yellow";
+
+            try {
+                const respons = await fetch('http://localhost:8000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: sandi })
+                });
+                const data = await respons.json();
+
+                if (respons.ok) {
+                    layarPesan.innerText = "SUKSES: " + (data.Massage || data.Pesan || "Otentikasi Berhasil.");
+                    layarPesan.style.color = "cyan";
+                } else {
+                    layarPesan.innerText = "GAGAL: " + data.detail;
+                    layarPesan.style.color = "red";
+                }
+            } catch (error) {
+                layarPesan.innerText = "ERROR KONEKSI: Peladen di Docker tidak merespon.";
+                layarPesan.style.color = "red";
+            }
+        }
+    </script>
+
+</body>
+</html>
